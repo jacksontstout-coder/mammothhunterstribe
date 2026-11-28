@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrowOS</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="windows.css" />
+  <link rel="stylesheet" href="appstore.css" />
+</head>
+<body>
+
+  <div class="wallpaper">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="wave1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3a3d66" stop-opacity="0.55"/>
+          <stop offset="50%" stop-color="#1d1e33" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#0b0c14" stop-opacity="0.95"/>
+        </linearGradient>
+        <linearGradient id="wave2" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4e5285" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#141524" stop-opacity="0.9"/>
+        </linearGradient>
+      </defs>
+      <path d="M-100,900 C250,650 320,250 680,-50 L1100,-50 C780,320 680,680 950,900 Z" fill="url(#wave1)"/>
+      <path d="M450,900 C620,520 820,220 1280,-50 L1550,-50 L1550,900 Z" fill="url(#wave2)"/>
+      <path d="M260,-50 C140,350 280,680 540,900" stroke="rgba(165,170,235,0.28)" stroke-width="2" fill="none"/>
+      <path d="M890,-50 C680,310 660,640 880,900" stroke="rgba(165,170,235,0.25)" stroke-width="2" fill="none"/>
+      <path d="M1260,-50 C960,290 920,620 1160,900" stroke="rgba(165,170,235,0.22)" stroke-width="2" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="menubar">
+    <div class="menubar-left">
+      <span class="menu-item" onclick="toggleWindow('about-win')"></span>
+      <span class="menu-item menu-bold">Finder</span>
+      <span class="menu-item">File</span>
+      <span class="menu-item">Edit</span>
+      <span class="menu-item">View</span>
+      <span class="menu-item">Window</span>
+      <span class="menu-item">Help</span>
+    </div>
+    <div class="menubar-right">
+      <div class="battery-pill">
+        <span>100%</span>
+        <div class="battery-icon"><div class="battery-fill"></div></div>
+      </div>
+      <span class="menu-item" onclick="openAppStore()" title="Search / App Store">🔍</span>
+      <span class="menu-item">🎛️</span>
+      <span id="clock">Fri Nov 27 9:29 PM</span>
+    </div>
+  </div>
+
+  <div class="desktop">
+    <div class="widgets-area">
+      <div class="widget">
+        <div class="cal-month" id="cal-month">NOVEMBER</div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="widget">
+        <div class="notes-widget-title">📝 Notes</div>
+        <textarea class="notes-textarea" id="notes-box" placeholder="Write anything here. It saves automatically in BrowOS..."></textarea>
+      </div>
+    </div>
+
+    <div class="window open" id="about-win">
+      <div class="window-header" onmousedown="startDrag(event, 'about-win')">
+        <div class="traffic-lights">
+          <button class="tl-btn tl-close" onclick="closeWindow('about-win')"></button>
+          <button class="tl-btn tl-min" onclick="closeWindow('about-win')"></button>
+          <button class="tl-btn tl-max"></button>
+        </div>
+        <div class="window-title">About BrowOS</div>
+      </div>
+      <div class="about-body">
+        <div class="browos-logo">
+          <div class="browos-diamond"><div class="browos-diamond-inner"></div></div>
+        </div>
+        <div style="font-size:18px;font-weight:700;">BrowOS</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Version 1.0</div>
+        <div class="about-specs">
+          <div class="spec-k">Processor</div><div class="spec-v">8-core WebGL</div>
+          <div class="spec-k">Memory</div><div class="spec-v">16 GB</div>
+          <div class="spec-k">Startup Disk</div><div class="spec-v">Macintosh HD</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="window" id="appstore-win">
+      <div class="window-header" onmousedown="startDrag(event, 'appstore-win')">
+        <div class="traffic-lights">
+          <button class="tl-btn tl-close" onclick="closeWindow('appstore-win')"></button>
+          <button class="tl-btn tl-min" onclick="closeWindow('appstore-win')"></button>
+          <button class="tl-btn tl-max"></button>
+        </div>
+        <div class="window-title">App Store</div>
+      </div>
+      <div class="store-layout">
+        <div class="store-sidebar">
+          <div class="store-nav-item active" onclick="filterStore('all', this)">⭐ Discover</div>
+          <div class="store-nav-item" onclick="filterStore('arcade', this)">🕹️ Arcade</div>
+          <div class="store-nav-item" onclick="filterStore('installed', this)">📲 Installed</div>
+        </div>
+        <div class="store-main">
+          <div class="featured-banner">
+            <div>
+              <div class="featured-tag">Game of the Day • Browser Edition</div>
+              <div class="featured-title">Mammoth Hunters: Tribe</div>
+              <div class="featured-sub">Lead your prehistoric tribe, aim your spears, and take down colossal woolly mammoths directly in BrowOS.</div>
+            </div>
+            <div style="font-size:64px;">🦣</div>
+          </div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:12px;">Available to Download</div>
+          <div class="app-list" id="store-app-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="window" id="game-win">
+      <div class="window-header" onmousedown="startDrag(event, 'game-win')">
+        <div class="traffic-lights">
+          <button class="tl-btn tl-close" onclick="stopGameAndClose()"></button>
+          <button class="tl-btn tl-min" onclick="stopGameAndClose()"></button>
+          <button class="tl-btn tl-max"></button>
+        </div>
+        <div class="window-title" id="game-win-title">Mammoth Hunters: Tribe</div>
+      </div>
+      <div id="game-container">
+        <canvas id="gameCanvas" width="820" height="504"></canvas>
+      </div>
+    </div>
+
+    <div class="desktop-icons" id="desktop-icons"></div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span style="font-size:24px;" id="toast-icon">🦣</span>
+    <div>
+      <div style="font-size:13px;font-weight:700;" id="toast-title">Installed</div>
+      <div style="font-size:11.5px;color:var(--text-muted);" id="toast-msg">Shortcut added to Desktop</div>
+    </div>
+  </div>
+
+  <div class="dock-wrapper">
+    <div class="dock">
+      <div class="dock-item" style="background:linear-gradient(135deg,#5ac8fa,#007aff);" title="Launchpad" onclick="openAppStore()">🚀</div>
+      <div class="dock-item" style="background:linear-gradient(180deg,#52a8ff,#1b6ef3);" title="Finder" onclick="toggleWindow('about-win')">😊<div class="dock-dot"></div></div>
+      <div class="dock-item" style="background:#fff;color:#007aff;" title="Safari">🧭</div>
+      <div class="dock-item" style="background:linear-gradient(180deg,#ffd60a,#f5f5f7);color:#222;" title="Notes" onclick="document.getElementById('notes-box').focus()">🗒️</div>
+      <div class="dock-item" style="background:#fff;color:#ff3b30;" title="Calendar">📅</div>
+      <div class="dock-item" style="background:linear-gradient(135deg,#ff375f,#ff2d55);" title="Music">🎵</div>
+      <div class="dock-item" style="background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;" title="TV">tv</div>
+      <div class="dock-item" style="background:linear-gradient(180deg,#32a8ff,#0066cc);" title="App Store" onclick="openAppStore()">🅰️<div class="dock-dot"></div></div>
+      <div class="dock-item" style="background:linear-gradient(180deg,#4cd964,#28cd41);" title="Messages">💬</div>
+      <div class="dock-item" style="background:#2c2c2e;" title="Terminal">⌨️</div>
+      <div class="dock-item" style="background:linear-gradient(180deg,#8e8e93,#636366);" title="Settings" onclick="toggleWindow('about-win')">⚙️</div>
+      <div class="dock-sep"></div>
+      <div class="dock-item" style="background:linear-gradient(180deg,#5ac8fa,#0a84ff);" title="Projects">📁</div>
+      <div class="dock-item" style="background:rgba(255,255,255,0.12);" title="Trash">🗑️</div>
+    </div>
+  </div>
+
+  <script src="catalog.js"></script>
+  <script src="widgets.js"></script>
+  <script src="desktop.js"></script>
+  <script src="store.js"></script>
+  <script src="mammoth.js"></script>
+  <script src="arcade.js"></script>
+</body>
+</html>
+:root {
+  --glass-dark: rgba(26, 27, 33, 0.78);
+  --glass-darker: rgba(18, 19, 24, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --accent-blue: #0a84ff;
+  --accent-red: #ff453a;
+  --accent-yellow: #ffd60a;
+  --accent-green: #30d158;
+  --text-main: #f5f5f7;
+  --text-muted: #98989d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #0d0e17;
+  color: var(--text-main);
+  position: relative;
+}
+
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(circle at 20% 20%, #24253d 0%, #11121c 55%, #090a10 100%);
+  overflow: hidden;
+}
+
+.wallpaper svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menubar {
+  position: relative;
+  z-index: 1000;
+  height: 28px;
+  width: 100%;
+  background: rgba(18, 19, 25, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.menubar-left, .menubar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.menu-item { cursor: pointer; opacity: 0.9; transition: opacity 0.15s; }
+.menu-item:hover { opacity: 1; }
+.menu-bold { font-weight: 700; }
+
+.battery-pill { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.battery-icon {
+  width: 22px; height: 11px;
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 3px; padding: 1px;
+  display: flex; align-items: center;
+}
+.battery-fill { width: 100%; height: 100%; background: var(--accent-green); border-radius: 1.5px; }
+
+.desktop { position: relative; z-index: 10; width: 100%; height: calc(100vh - 28px); padding: 16px; }
+
+.widgets-area { position: absolute; top: 16px; left: 16px; display: flex; gap: 14px; z-index: 20; }
+
+.widget {
+  width: 158px; height: 158px;
+  background: var(--glass-dark);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px; padding: 12px 14px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+}
+
+.cal-month { color: var(--accent-red); font-size: 11px; font-weight: 700; letter-spacing: 0.6px; margin-bottom: 6px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 10px; }
+.cal-day-head { color: var(--text-muted); font-weight: 600; }
+.cal-date { padding: 2px 0; border-radius: 50%; color: #e5e5ea; }
+.cal-today { background: var(--accent-red); color: #fff; font-weight: 700; }
+
+.notes-widget-title { color: var(--accent-yellow); font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.notes-textarea {
+  width: 100%; height: 108px; background: transparent; border: none; outline: none;
+  resize: none; color: #e5e5ea; font-size: 11.5px; line-height: 1.45; user-select: text;
+}
+
+.dock-wrapper { position: fixed; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; z-index: 900; pointer-events: none; }
+.dock {
+  pointer-events: auto; background: rgba(28, 29, 36, 0.68);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px;
+  padding: 7px 10px; display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6);
+}
+.dock-item {
+  width: 44px; height: 44px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 23px; cursor: pointer; position: relative;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dock-item:hover { transform: translateY(-7px) scale(1.14); }
+.dock-sep { width: 1px; height: 32px; background: rgba(255, 255, 255, 0.2); margin: 0 3px; }
+.dock-dot { position: absolute; bottom: -4px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }
+.desktop-icons {
+  position: absolute; top: 16px; right: 18px;
+  display: flex; flex-direction: column; flex-wrap: wrap-reverse;
+  align-content: flex-end; gap: 16px;
+  max-height: calc(100vh - 130px); z-index: 25;
+}
+
+.desktop-icon {
+  width: 82px; display: flex; flex-direction: column; align-items: center;
+  gap: 5px; cursor: pointer; padding: 6px 4px; border-radius: 10px;
+  transition: background 0.15s, transform 0.15s;
+  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.4); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.desktop-icon:hover { background: rgba(255, 255, 255, 0.12); }
+.desktop-icon:active { transform: scale(0.94); }
+
+.icon-art {
+  width: 54px; height: 54px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.icon-label {
+  font-size: 11.5px; font-weight: 500; text-align: center;
+  color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); line-height: 1.2;
+}
+
+.window {
+  position: absolute; background: var(--glass-darker);
+  backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+  border: 1px solid var(--glass-border); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  display: none; flex-direction: column; overflow: hidden; z-index: 100;
+}
+
+.window.open { display: flex; animation: winOpen 0.2s ease-out; }
+
+@keyframes winOpen {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.window-header {
+  height: 36px; background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex; align-items: center; padding: 0 14px;
+  cursor: grab; position: relative;
+}
+
+.window-header:active { cursor: grabbing; }
+.traffic-lights { display: flex; gap: 8px; z-index: 2; }
+.tl-btn { width: 12px; height: 12px; border-radius: 50%; cursor: pointer; border: none; }
+.tl-close { background: #ff5f56; }
+.tl-min { background: #ffbd2e; }
+.tl-max { background: #27c93f; }
+
+.window-title {
+  position: absolute; left: 0; right: 0; text-align: center;
+  font-size: 12.5px; font-weight: 600; color: var(--text-muted); pointer-events: none;
+}
+
+#about-win { width: 270px; top: 190px; left: 175px; }
+.about-body { padding: 24px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.browos-logo {
+  width: 68px; height: 68px; border-radius: 16px;
+  background: linear-gradient(135deg, #3898ff, #0055d4);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px; box-shadow: 0 8px 20px rgba(10, 132, 255, 0.4);
+}
+.browos-diamond {
+  width: 34px; height: 34px; border: 3px solid #fff; border-radius: 6px;
+  transform: rotate(45deg); display: flex; align-items: center; justify-content: center;
+}
+.browos-diamond-inner { width: 14px; height: 14px; background: #fff; border-radius: 2px; }
+.about-specs { width: 100%; margin-top: 16px; font-size: 11.5px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.spec-k { text-align: right; color: var(--text-muted); }
+.spec-v { text-align: left; color: #fff; font-weight: 500; }
+
+#game-win { width: 820px; height: 540px; top: 50px; left: calc(50% - 410px); }
+#game-container { flex: 1; position: relative; background: #141210; display: flex; align-items: center; justify-content: center; }
+canvas#gameCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+.toast {
+  position: fixed; top: 42px; right: 18px;
+  background: rgba(28, 29, 36, 0.92); backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px;
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  z-index: 2000; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  transform: translateX(130%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.toast.show { transform: translateX(0); }
+#appstore-win {
+  width: 780px;
+  height: 520px;
+  top: 65px;
+  left: calc(50% - 390px);
+}
+
+.store-layout { display: flex; flex: 1; overflow: hidden; }
+
+.store-sidebar {
+  width: 175px;
+  background: rgba(255, 255, 255, 0.03);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.store-nav-item {
+  padding: 8px 12px; border-radius: 8px;
+  font-size: 13px; font-weight: 500;
+  color: #d1d1d6; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.store-nav-item.active { background: var(--accent-blue); color: #fff; }
+
+.store-main { flex: 1; padding: 20px 24px; overflow-y: auto; }
+
+.featured-banner {
+  background: linear-gradient(125deg, #4b2c16 0%, #8c4819 45%, #231712 100%);
+  border: 1px solid rgba(255, 190, 110, 0.25);
+  border-radius: 16px; padding: 22px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 22px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.featured-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #ffb347; margin-bottom: 4px; }
+.featured-title { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+.featured-sub { font-size: 13px; color: #e5d5c5; max-width: 390px; line-height: 1.4; }
+
+.app-list { display: flex; flex-direction: column; gap: 12px; }
+
+.app-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 12px 16px; border-radius: 14px;
+}
+
+.app-row-left { display: flex; align-items: center; gap: 14px; }
+
+.store-app-icon {
+  width: 54px; height: 54px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; flex-shrink: 0;
+}
+
+.get-btn {
+  background: rgba(10, 132, 255, 0.2); color: #3898ff;
+  border: none; border-radius: 20px; padding: 6px 20px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  min-width: 78px; transition: all 0.2s;
+}
+
+.get-btn:hover { background: var(--accent-blue); color: #fff; }
+.get-btn.installed { background: rgba(255, 255, 255, 0.12); color: #fff; }
+const STORE_APPS = [
+  {
+    id: 'mammoth-hunters',
+    title: 'Mammoth Hunters: Tribe',
+    subtitle: 'KAYAC Inc. • Action Spear Hunting',
+    icon: '🦣',
+    bg: 'linear-gradient(135deg, #d97724, #7c2d12)',
+    category: 'arcade',
+    type: 'mammoth'
+  },
+  {
+    id: 'dino-dash',
+    title: 'Tribe Runner 3D',
+    subtitle: 'Prehistoric Endless Dash',
+    icon: '🦖',
+    bg: 'linear-gradient(135deg, #22c55e, #15803d)',
+    category: 'arcade',
+    type: 'runner'
+  },
+  {
+    id: 'spear-pong',
+    title: 'Ice Age Pong',
+    subtitle: 'Retro Glacial Arcade',
+    icon: '🧊',
+    bg: 'linear-gradient(135deg, #38bdf8, #0369a1)',
+    category: 'arcade',
+    type: 'pong'
+  }
+];
+
+const BASE_DESKTOP = [
+  { id: 'mac-hd', title: 'Macintosh HD', icon: '💽', bg: 'linear-gradient(180deg,#d1d5db,#6b7280)', action: () => toggleWindow('about-win') },
+  { id: 'todays-pick', title: "Today's Pick", icon: '🅰️', bg: 'linear-gradient(180deg,#32a8ff,#0066cc)', action: () => openAppStore() },
+  { id: 'projects', title: 'Projects', icon: '📁', bg: 'linear-gradient(180deg,#60a5fa,#2563eb)', action: () => openAppStore() },
+  { id: 'welcome-txt', title: 'Welcome to BrowOS.txt', icon: '📄', bg: 'linear-gradient(180deg,#f3f4f6,#d1d5db)', action: () => toggleWindow('about-win') }
+];
+
+let installedIds = JSON.parse(localStorage.getItem('browos_installed') || '[]');
+function updateClock() {
+  const now = new Date();
+  const opts = { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
+  document.getElementById('clock').textContent = now.toLocaleDateString('en-US', opts).replace(',', '');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function buildCalendar() {
+  const now = new Date();
+  const monthNames = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+  document.getElementById('cal-month').textContent = monthNames[now.getMonth()];
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  ['S','M','T','W','T','F','S'].forEach(d => {
+    grid.innerHTML += `<div class="cal-day-head">${d}</div>`;
+  });
+
+  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isToday = d === now.getDate() ? 'cal-today' : '';
+    grid.innerHTML += `<div class="cal-date ${isToday}">${d}</div>`;
+  }
+}
+buildCalendar();
+
+const notesBox = document.getElementById('notes-box');
+notesBox.value = localStorage.getItem('browos_notes') || "Welcome to Notes\nWrite anything here. It saves automatically in BrowOS...";
+notesBox.addEventListener('input', () => localStorage.setItem('browos_notes', notesBox.value));
+let topZ = 100;
+
+function openWindow(id) {
+  const win = document.getElementById(id);
+  win.classList.add('open');
+  win.style.zIndex = ++topZ;
+}
+
+function closeWindow(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function toggleWindow(id) {
+  const win = document.getElementById(id);
+  if (win.classList.contains('open')) closeWindow(id);
+  else openWindow(id);
+}
+
+function startDrag(e, winId) {
+  const win = document.getElementById(winId);
+  win.style.zIndex = ++topZ;
+  const offsetX = e.clientX - win.offsetLeft;
+  const offsetY = e.clientY - win.offsetTop;
+
+  function onMove(ev) {
+    win.style.left = Math.max(0, ev.clientX - offsetX) + 'px';
+    win.style.top = Math.max(28, ev.clientY - offsetY) + 'px';
+  }
+
+  function onUp() {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+  }
+
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+}
+
+function showToast(icon, title, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function renderDesktop() {
+  const container = document.getElementById('desktop-icons');
+  container.innerHTML = '';
+
+  BASE_DESKTOP.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'desktop-icon';
+    el.innerHTML = `<div class="icon-art" style="background:${item.bg}">${item.icon}</div><div class="icon-label">${item.title}</div>`;
+    el.onclick = item.action;
+    container.appendChild(el);
+  });
+
+  installedIds.forEach(id => {
+    const app = STORE_APPS.find(a => a.id === id);
+    if (!app) return;
+    const el = document.createElement('div');
+    el.className = 'desktop-icon';
+    el.innerHTML = `<div class="icon-art" style="background:${app.bg}">${app.icon}</div><div class="icon-label">${app.title}</div>`;
+    el.onclick = () => launchGame(app);
+    container.appendChild(el);
+  });
+}
+
+renderDesktop();
+let currentFilter = 'all';
+
+function openAppStore() {
+  renderStore();
+  openWindow('appstore-win');
+}
+
+function filterStore(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.store-nav-item').forEach(n => n.classList.remove('active'));
+  btn.classList.add('active');
+  renderStore();
+}
+
+function renderStore() {
+  const list = document.getElementById('store-app-list');
+  list.innerHTML = '';
+  const filtered = STORE_APPS.filter(app => {
+    if (currentFilter === 'installed') return installedIds.includes(app.id);
+    return true;
+  });
+
+  filtered.forEach(app => {
+    const isInstalled = installedIds.includes(app.id);
+    const row = document.createElement('div');
+    row.className = 'app-row';
+    row.innerHTML = `
+      <div class="app-row-left">
+        <div class="store-app-icon" style="background:${app.bg}">${app.icon}</div>
+        <div>
+          <div style="font-size:14.5px;font-weight:700;">${app.title}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${app.subtitle}</div>
+        </div>
+      </div>
+      <button class="get-btn ${isInstalled ? 'installed' : ''}" id="btn-${app.id}">
+        ${isInstalled ? 'OPEN' : 'GET'}
+      </button>
+    `;
+    row.querySelector('button').onclick = () => handleAppAction(app);
+    list.appendChild(row);
+  });
+}
+
+function handleAppAction(app) {
+  if (installedIds.includes(app.id)) {
+    launchGame(app);
+    return;
+  }
+  const btn = document.getElementById(`btn-${app.id}`);
+  btn.textContent = '⏳ 35%';
+  setTimeout(() => { btn.textContent = '⏳ 82%'; }, 350);
+  setTimeout(() => {
+    installedIds.push(app.id);
+    localStorage.setItem('browos_installed', JSON.stringify(installedIds));
+    renderStore();
+    renderDesktop();
+    showToast(app.icon, `${app.title} Installed`, 'Shortcut added to your BrowOS Desktop!');
+  }, 750);
+}
+let animId = null;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+function stopGameAndClose() {
+  if (animId) cancelAnimationFrame(animId);
+  closeWindow('game-win');
+}
+
+function launchGame(app) {
+  if (animId) cancelAnimationFrame(animId);
+  document.getElementById('game-win-title').textContent = app.title;
+  openWindow('game-win');
+
+  if (app.type === 'mammoth') startMammothHunters();
+  else if (app.type === 'runner') startTribeRunner();
+  else startIcePong();
+}
+
+function startMammothHunters() {
+  let score = 0, wave = 1, tribeCount = 3;
+  let spears = [];
+  let aiming = false, aimStart = { x: 140, y: 390 }, aimCurr = { x: 140, y: 390 };
+  let mammoth = { x: 680, y: 355, hp: 100, maxHp: 100, speed: 0.65, hitFlash: 0 };
+
+  function spawnMammoth() {
+    mammoth.maxHp = 80 + wave * 45;
+    mammoth.hp = mammoth.maxHp;
+    mammoth.x = 720;
+    mammoth.speed = 0.55 + wave * 0.12;
+  }
+
+  canvas.onmousedown = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    aiming = true;
+    aimStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    aimCurr = { ...aimStart };
+  };
+
+  canvas.onmousemove = (e) => {
+    if (!aiming) return;
+    const rect = canvas.getBoundingClientRect();
+    aimCurr = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+
+  canvas.onmouseup = () => {
+    if (!aiming) return;
+    aiming = false;
+    const dx = Math.max(40, aimStart.x - aimCurr.x);
+    const dy = aimStart.y - aimCurr.y;
+    const power = Math.min(24, Math.hypot(dx, dy) * 0.14);
+    const angle = Math.atan2(dy, dx);
+
+    for (let i = 0; i < tribeCount; i++) {
+      spears.push({
+        x: 110 + i * 24,
+        y: 395 - (i % 2) * 8,
+        vx: Math.cos(angle) * (power + i * 0.5),
+        vy: Math.sin(angle) * (power + i * 0.5) - 2,
+        angle: angle
+      });
+    }
+  };
+
+  function loop() {
+    const sky = ctx.createLinearGradient(0, 0, 0, 420);
+    sky.addColorStop(0, '#1e1b2e');
+    sky.addColorStop(0.6, '#7c3f2c');
+    sky.addColorStop(1, '#d97736');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#2d1e26';
+    ctx.beginPath();
+    ctx.moveTo(0, 410); ctx.lineTo(180, 210); ctx.lineTo(360, 410);
+    ctx.lineTo(540, 180); ctx.lineTo(820, 410);
+    ctx.fill();
+
+    ctx.fillStyle = '#3b281c';
+    ctx.fillRect(0, 410, canvas.width, 94);
+
+    for (let i = 0; i < tribeCount; i++) {
+      const hx = 95 + i * 26;
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(hx, 378, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(hx - 7, 387, 14, 23);
+    }
+
+    if (aiming) {
+      const dx = Math.max(40, aimStart.x - aimCurr.x);
+      const dy = aimStart.y - aimCurr.y;
+      const power = Math.min(24, Math.hypot(dx, dy) * 0.14);
+      const angle = Math.atan2(dy, dx);
+      ctx.fillStyle = 'rgba(255, 230, 120, 0.85)';
+      for (let t = 1; t <= 12; t++) {
+        const px = 120 + Math.cos(angle) * power * t * 2.2;
+        const py = 390 + (Math.sin(angle) * power - 2) * t * 2.2 + 0.5 * 0.38 * Math.pow(t * 2.2, 2);
+        ctx.beginPath(); ctx.arc(px, py, 3.5 - t * 0.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    mammoth.x -= mammoth.speed;
+    if (mammoth.hitFlash > 0) mammoth.hitFlash--;
+
+    ctx.save();
+    ctx.translate(mammoth.x, mammoth.y);
+    ctx.fillStyle = mammoth.hitFlash > 0 ? '#ff6b6b' : '#5c3a21';
+    ctx.beginPath(); ctx.ellipse(0, 10, 58, 44, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-48, -4, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(-68, 8, 26, 0.2, Math.PI * 1.15); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(-45, -56, 90, 9);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(-45, -56, 90 * Math.max(0, mammoth.hp / mammoth.maxHp), 9);
+    ctx.restore();
+
+    for (let i = spears.length - 1; i >= 0; i--) {
+      const s = spears[i];
+      s.vy += 0.38; s.x += s.vx; s.y += s.vy;
+      s.angle = Math.atan2(s.vy, s.vx);
+
+      ctx.save();
+      ctx.translate(s.x, s.y); ctx.rotate(s.angle);
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.stroke();
+      ctx.fillStyle = '#e5e7eb';
+      ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(15, -4); ctx.lineTo(15, 4); ctx.fill();
+      ctx.restore();
+
+      if (Math.hypot(s.x - mammoth.x, s.y - mammoth.y) < 58) {
+        const isHeadshot = Math.hypot(s.x - (mammoth.x - 48), s.y - (mammoth.y - 4)) < 30;
+        mammoth.hp -= isHeadshot ? 32 : 18;
+        mammoth.hitFlash = 6;
+        score += isHeadshot ? 150 : 50;
+        spears.splice(i, 1);
+
+        if (mammoth.hp <= 0) {
+          wave++; score += 500;
+          if (wave % 2 === 0 && tribeCount < 6) tribeCount++;
+          spawnMammoth();
+        }
+        continue;
+      }
+      if (s.y > 415 || s.x > canvas.width) spears.splice(i, 1);
+    }
+
+    if (mammoth.x < 175) { wave = 1; score = 0; tribeCount = 3; spawnMammoth(); }
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px -apple-system, sans-serif';
+    ctx.fillText(`WAVE ${wave}   •   TRIBE: ${tribeCount} HUNTERS   •   SCORE: ${score}`, 22, 32);
+    ctx.font = '13px -apple-system, sans-serif';
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText('Click & drag anywhere to aim spear volley at the Mammoth!', 22, 54);
+
+    animId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+function startTribeRunner() {
+  let py = 340, vy = 0, obsX = 820, score = 0;
+  canvas.onmousedown = () => { if (py >= 340) vy = -14; };
+
+  function loop() {
+    ctx.fillStyle = '#14261c';
+    ctx.fillRect(0, 0, 820, 504);
+    ctx.fillStyle = '#2d4a36';
+    ctx.fillRect(0, 390, 820, 114);
+
+    vy += 0.75;
+    py = Math.min(340, py + vy);
+    obsX -= 7;
+
+    if (obsX < -30) { obsX = 820; score += 100; }
+    if (obsX < 135 && obsX > 85 && py > 300) { obsX = 820; score = 0; }
+
+    ctx.font = '44px sans-serif';
+    ctx.fillText('🦖', 90, py + 45);
+    ctx.fillText('🪨', obsX, 385);
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(`SCORE: ${score}  (Click to Jump)`, 24, 34);
+
+    animId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function startIcePong() {
+  let bx = 410, by = 250, vx = 5, vy = 4, py = 200, score = 0;
+  canvas.onmousemove = (e) => { py = e.clientY - canvas.getBoundingClientRect().top - 45; };
+
+  function loop() {
+    ctx.fillStyle = '#0c1d2e';
+    ctx.fillRect(0, 0, 820, 504);
+
+    bx += vx;
+    by += vy;
+    if (by < 10 || by > 494) vy *= -1;
+    if (bx > 805) vx *= -1;
+    if (bx < 36 && by > py && by < py + 90) { vx *= -1.05; score += 10; }
+    if (bx < 0) { bx = 410; by = 250; vx = 5; score = 0; }
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(20, py, 12, 90);
+    ctx.beginPath();
+    ctx.arc(bx, by, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(`ICE PONG SCORE: ${score}`, 24, 34);
+
+    animId = requestAnimationFrame(loop);
+  }
+  loop();
+}
